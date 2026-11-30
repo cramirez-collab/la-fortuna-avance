@@ -83,6 +83,7 @@ td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <p><input type="email" id="lCorreo" placeholder="Correo" autocomplete="email" required></p>
   <p><input type="password" id="lPass" placeholder="Contraseña (mínimo 8)" autocomplete="current-password" minlength="8" required></p>
   <div class="fila"><button class="btn pri" id="bEntrar">Entrar</button><button class="btn" type="button" id="bCrear">Crear mi acceso</button></div>
+  <p><button class="btn" type="button" id="bLiga" style="width:100%">Mandarme liga de entrada a mi correo (sin contraseña)</button></p>
   <div id="msg"></div>
   <p class="mu">La primera vez usa “Crear mi acceso”: te llega un correo de Supabase (en inglés) para confirmar. Confirma y regresa a entrar.</p>
 </form></div>
@@ -178,6 +179,9 @@ const msg = t => $('msg').textContent = t;
 $('fLogin').onsubmit = async e => { e.preventDefault(); msg('Entrando…');
   const { error } = await sb.auth.signInWithPassword({ email: $('lCorreo').value.trim(), password: $('lPass').value });
   if (error) msg(error.message.includes('confirm') ? 'Falta confirmar tu correo: busca el correo de Supabase.' : 'Correo o contraseña incorrectos.'); else arranca(); };
+$('bLiga').onclick = async () => { const c = $('lCorreo').value.trim(); if (!c) { msg('Escribe tu correo.'); return; } msg('Enviando…');
+  const { error } = await sb.auth.signInWithOtp({ email: c, options: { shouldCreateUser: false, emailRedirectTo: location.href.split('#')[0] } });
+  msg(error ? 'No se pudo: ' + error.message : 'Listo. Abre la liga que te llegó al correo.'); };
 $('bCrear').onclick = async () => { if (!$('fLogin').reportValidity()) return; msg('Creando…');
   const { error } = await sb.auth.signUp({ email: $('lCorreo').value.trim(), password: $('lPass').value, options: { emailRedirectTo: location.href.split('#')[0] } });
   msg(error ? 'No se pudo: ' + error.message : 'Listo. Revisa tu correo, confirma y luego entra aquí.'); };
