@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Control de avance · Torre La Fortuna</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--az:#012C62;--ve:#00A98C;--tx:#22262d;--mu:#667085;--li:#e4e8ef;--bg:#f2f4f7;--pa:#fff;
+  --noche:#0b2a52;--noche2:#061a35;--trazo:#9cc3ee;
+  --pend:#9cc3ee;--arm:#c8742b;--cim:#d9b26f;--col:#e4e2dc;--exi:#7d8590}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:Poppins,system-ui,Arial,sans-serif;font-size:14px;line-height:1.45;color:var(--tx);background:var(--bg)}
+button,input,select{font:inherit}
+:focus-visible{outline:2px solid var(--ve);outline-offset:2px}
+header{position:relative;display:flex;align-items:center;gap:20px;padding:10px 20px;background:var(--pa);border-bottom:1px solid var(--li);flex-wrap:wrap}
+header img{height:36px}
+.obra{display:flex;flex-direction:column;line-height:1.2}.obra b{font-size:17px;color:var(--az);font-weight:600}.obra span{font-size:12px;color:var(--mu)}
+.kpis{display:flex;gap:26px;margin-left:auto;flex-wrap:wrap;align-items:flex-end}
+.kpi small{display:block;color:var(--mu);font-size:12px}
+.kpi b{font-size:18px;color:var(--az);font-weight:600;font-variant-numeric:tabular-nums}
+.kpi.grande b{font-size:30px;line-height:1;color:var(--ve)}
+#barra{position:absolute;left:0;bottom:-1px;height:3px;background:var(--ve);width:0;transition:width .6s}
+main{display:grid;grid-template-columns:250px 1fr 310px;height:calc(100% - 61px)}
+aside{background:var(--pa);overflow:auto;padding:16px 16px;border-right:1px solid var(--li)}
+aside.der{border-right:0;border-left:1px solid var(--li)}
+h2{font-size:13px;font-weight:600;color:var(--az);margin:20px 0 8px}
+h2:first-child{margin-top:0}h2 .mu{font-weight:400}
+#vista{position:relative;min-height:300px;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,#123a6b 0%,var(--noche) 45%,var(--noche2) 100%)}
+#vista canvas{display:block;width:100%;height:100%}
+.capa2d{position:absolute;inset:0;pointer-events:none}
+.tag{pointer-events:auto;display:flex;gap:8px;align-items:baseline;background:none;border:0;border-left:1px solid #9cc3ee80;padding:0 0 0 8px;color:#cfe2f7;font-size:11px;cursor:pointer;white-space:nowrap}
+.tag b{font-weight:600;color:#fff;min-width:22px}.tag span{color:#7fa6d1;font-variant-numeric:tabular-nums}.tag em{font-style:normal;color:#7ee0cb;font-variant-numeric:tabular-nums}
+.tag:hover b{color:#7ee0cb}
+.sobre{position:absolute;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sobre.arr{top:12px;right:12px}.sobre.aba{left:12px;right:12px;bottom:12px;justify-content:space-between}
+.vid{background:#0b2a52cc;border:1px solid #9cc3ee40;color:#dbe8f6;border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;backdrop-filter:blur(6px)}
+.vid:hover{border-color:#9cc3ee}.vid.play{background:var(--ve);border-color:var(--ve);color:#fff;font-weight:600;padding:7px 16px}
+#rFecha{color:#dbe8f6;font-size:13px;font-variant-numeric:tabular-nums;margin-left:8px}
+.ley{display:flex;gap:12px;flex-wrap:wrap;background:#0b2a52cc;border:1px solid #9cc3ee30;border-radius:999px;padding:6px 14px;font-size:12px;color:#dbe8f6;backdrop-filter:blur(6px)}
+.ley i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.ley i.lin{background:none!important;border:1px solid var(--pend)}
+.tip{position:absolute;pointer-events:none;background:#fff;color:var(--tx);font-size:12px;padding:6px 10px;border-radius:8px;display:none;white-space:nowrap;box-shadow:0 8px 24px #0006}
+.tip b{display:block;color:var(--az)}
+.niv{display:grid;grid-template-columns:18px 1fr 52px;align-items:center;gap:4px;padding:3px 0;cursor:pointer}
+.niv .bar{height:4px;background:var(--li);border-radius:2px;overflow:hidden;grid-column:2/4}
+.niv .bar span{display:block;height:100%;background:var(--ve);transition:width .4s}
+.niv em{font-style:normal;text-align:right;color:var(--mu);font-size:12px;font-variant-numeric:tabular-nums}
+.niv>span:hover{color:var(--ve)}
+.fila{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btn{border:1px solid var(--li);background:var(--pa);border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--tx)}
+.btn:hover{border-color:var(--az)}.btn.pri{background:var(--az);color:#fff;border-color:var(--az);font-weight:500}
+.btn.e{flex:1 1 45%;font-weight:500;text-align:left}.btn.e.on{border-color:var(--az);box-shadow:inset 0 0 0 1px var(--az);background:#f3f7fc}
+.btn:disabled{opacity:.45;cursor:default}
+label.ck{display:flex;gap:8px;align-items:center;padding:3px 0}
+input[type=checkbox]{accent-color:var(--ve)}
+input[type=date],input[type=text],input[type=number],input[type=email],input[type=password]{border:1px solid var(--li);border-radius:8px;padding:6px 9px;width:100%;background:#fff}
+.num{font-variant-numeric:tabular-nums}.mu{color:var(--mu);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:12px}td{padding:4px 2px;border-bottom:1px solid var(--li);vertical-align:top}
+td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#login{position:fixed;inset:0;background:radial-gradient(120% 90% at 30% 20%,#123a6b 0%,var(--noche) 45%,var(--noche2) 100%);display:flex;align-items:center;justify-content:center;z-index:9}
+#login form{background:var(--pa);padding:32px;border-radius:14px;width:min(380px,92vw);box-shadow:0 20px 60px #0008}
+#login img{height:46px;margin-bottom:10px}#login h1{font-size:18px;color:var(--az);margin:4px 0 18px;font-weight:600}
+#login p{margin:10px 0}#msg{min-height:20px;font-size:13px;color:#b3261e}
+.ro .edita{display:none}
+#prog{overflow:auto;padding:14px 18px;background:var(--pa)}
+#curva svg{width:100%;height:auto;display:block}#curva .tt{position:absolute;background:var(--pa);border:1px solid var(--li);border-radius:6px;padding:6px 8px;font-size:12px;pointer-events:none;box-shadow:0 4px 14px #0002}
+#gantt td{padding:4px 4px}#gantt .trk{position:relative;height:22px;min-width:320px}#gantt td:nth-child(3){width:55%}
+#gantt .trk i{position:absolute;height:8px;border-radius:4px}#gantt .trk .p{top:3px;background:#c9d6ea}#gantt .trk .r{top:12px;background:#00896F}
+#gantt .trk .h{top:0;bottom:0;width:2px;background:#d1495b;border-radius:0}
+.atr{color:#b3261e;font-weight:600}.ok{color:#00896F;font-weight:600}
+@media (prefers-reduced-motion:reduce){#barra,.niv .bar span{transition:none}}
+@media (max-width:900px){main{grid-template-columns:1fr;height:auto}header{gap:10px;padding:8px 12px}header img{height:28px}.obra span{display:none}.kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;width:100%}.kpi b{font-size:15px}.tag span,.tag em{display:none}.ley{font-size:11px;gap:8px;padding:4px 10px}.sobre.aba{flex-direction:column;align-items:flex-start}.kpi.grande b{font-size:24px}.sobre.arr{display:none}#vista,#prog{height:62vh;order:-2}#prog{height:auto}aside.der{order:-1}#listaNiv{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}aside{border:0;border-top:1px solid var(--li)}
+  .kpis{margin-left:0}}
+</style>
+</head>
+<body>
+<div id="login"><form id="fLogin">
+  <img src="logo.png" alt="Objetiva"><h1>Control de avance · Torre La Fortuna</h1>
+  <p><input type="email" id="lCorreo" placeholder="Correo" autocomplete="email" required></p>
+  <p><input type="password" id="lPass" placeholder="Contraseña (mínimo 8)" autocomplete="current-password" minlength="8" required></p>
+  <div class="fila"><button class="btn pri" id="bEntrar">Entrar</button><button class="btn" type="button" id="bCrear">Crear mi acceso</button></div>
+  <div id="msg"></div>
+  <p class="mu">La primera vez usa “Crear mi acceso”: te llega un correo de Supabase (en inglés) para confirmar. Confirma y regresa a entrar.</p>
+</form></div>
+
+<header><img src="logo.png" alt="Objetiva"><div class="obra"><b>Torre La Fortuna</b><span>Estructura de planta baja a sobrepaso e Ingreso Boyero</span></div>
+  <div class="kpis">
+    <div class="kpi grande"><small>Avance</small><b id="kPct">…</b></div>
+    <div class="kpi"><small>Presupuesto sin IVA</small><b id="kPpto">…</b></div>
+    <div class="kpi"><small>Ejecutado al <span id="kFecha"></span></small><b id="kEje">…</b></div>
+    
+    <div class="kpi"><small>Piezas coladas</small><b id="kCol">…</b></div>
+  </div>
+  <button class="btn" id="bVista">Ver programa</button><button class="btn" id="bSalir">Salir</button>
+  <div id="barra"></div>
+</header>
+
+<main>
+<aside>
+  <h2>Ver la obra al día</h2>
+  <input type="date" id="fVista">
+  <h2>Niveles <span class="mu">clic en el nombre para ver solo ese</span></h2>
+  <div class="fila"><button class="btn" id="nTodos">Todos</button><button class="btn" id="nNinguno">Ninguno</button></div>
+  <div id="listaNiv"></div>
+  <h2>Elementos</h2>
+  <div id="listaTipos"></div>
+  <h2>Especialidades</h2>
+  <div id="listaEsp"></div>
+</aside>
+
+<div id="vista"><div class="tip" id="tip"></div>
+  <div class="sobre arr"><button class="vid" data-vista="iso">Perspectiva</button><button class="vid" data-vista="frente">Frente</button><button class="vid" data-vista="planta">Planta</button></div>
+  <div class="sobre aba"><div><button class="vid play" id="bRepro">Reproducir la obra</button><span id="rFecha"></span></div>
+  <div class="ley"><span><i class="lin"></i>Pendiente</span><span><i style="background:var(--arm)"></i>Armado</span>
+  <span><i style="background:var(--cim)"></i>Cimbrado</span><span><i style="background:var(--col)"></i>Colado</span><span><i style="background:var(--exi)"></i>Existente</span></div></div>
+</div>
+
+<div id="prog" hidden>
+  <h2>Curva S: avance financiero acumulado, programado contra real</h2>
+  <div id="curva"></div>
+  <h2>Programa de colado: 10 días hábiles por nivel</h2>
+  <div class="mu">Barra clara = programado · barra verde = real (del primer al último avance capturado) · línea roja = hoy.
+  Atraso = días desde que el programa pedía el avance que hoy tiene el nivel.</div>
+  <table id="gantt"></table>
+</div>
+
+<aside class="der">
+  <h2>Selección</h2>
+  <div class="mu">Clic en una pieza. Ctrl o Shift + clic para sumar varias.</div>
+  <label class="ck"><input type="checkbox" id="multi">Sumar piezas con cada clic (celular)</label>
+  <div class="fila"><button class="btn" id="sVisibles">Seleccionar lo visible</button><button class="btn" id="sLimpiar">Limpiar</button></div>
+  <div id="selInfo" class="mu">Nada seleccionado.</div>
+  <div class="edita">
+    <h2>Marcar avance</h2>
+    <div class="fila" id="estados"></div>
+    <div class="fila"><input type="date" id="fCaptura" title="Fecha del avance"></div>
+    <div class="fila"><input type="text" id="nota" placeholder="Nota (opcional)"></div>
+    <div class="fila"><button class="btn pri" id="bGuardar" disabled>Guardar avance</button></div>
+    <div id="gMsg" class="mu"></div>
+  </div>
+  <h2>Partidas generales (sin pieza dibujada)</h2>
+  <div class="mu">Se marcan por porcentaje. Solo de los niveles visibles.</div>
+  <table id="tGen"></table>
+  <h2>Últimos movimientos</h2>
+  <table id="tLog"></table>
+</aside>
+</main>
+
+<script src="config.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+ "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm';
+
+const sb = createClient(LF.url, LF.anon);
+const $ = id => document.getElementById(id);
+const hoy = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const mon = v => '$' + v.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pc = v => (100 * v).toLocaleString('es-MX', { maximumFractionDigits: 1 }) + '%';
+const RANGO = { pendiente: 0, armado: 1, cimbrado: 2, colado: 3 };
+const EST = [['pendiente', 'Pendiente'], ['armado', 'Armado'], ['cimbrado', 'Cimbrado'], ['colado', 'Colado']];
+const TIPOS = { COL: 'Columnas nuevas', CE: 'Columnas existentes', TRB: 'Trabes nuevas', TE: 'Trabes existentes', MUR: 'Muros', LOS: 'Losas' };
+const COLOR = { pendiente: 0x9cc3ee, armado: 0xc8742b, cimbrado: 0xd9b26f, colado: 0xa9a59b, existente: 0x7d8590 };   // color de cada estado en botones
+
+let D = {}, rol = 'ninguno', yo = null, sel = new Set(), estadoSel = null;
+const ver = { niv: new Set(), tipo: new Set(Object.keys(TIPOS)), esp: new Set() };
+
+// ---------- acceso ----------
+const msg = t => $('msg').textContent = t;
+$('fLogin').onsubmit = async e => { e.preventDefault(); msg('Entrando…');
+  const { error } = await sb.auth.signInWithPassword({ email: $('lCorreo').value.trim(), password: $('lPass').value });
+  if (error) msg(error.message.includes('confirm') ? 'Falta confirmar tu correo: busca el correo de Supabase.' : 'Correo o contraseña incorrectos.'); else arranca(); };
+$('bCrear').onclick = async () => { if (!$('fLogin').reportValidity()) return; msg('Creando…');
+  const { error } = await sb.auth.signUp({ email: $('lCorreo').value.trim(), password: $('lPass').value, options: { emailRedirectTo: location.href.split('#')[0] } });
+  msg(error ? 'No se pudo: ' + error.message : 'Listo. Revisa tu correo, confirma y luego entra aquí.'); };
+$('bSalir').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+// ---------- datos ----------
+async function todo(tabla, cols, orden) {   // PostgREST entrega de 1000 en 1000
+  let out = [], i = 0;
+  for (;;) { let q = sb.from(tabla).select(cols).range(i, i + 999); if (orden) q = q.order(orden);
+    const { data, error } = await q; if (error) throw error; out = out.concat(data); if (data.length < 1000) return out; i += 1000; }
+}
+async function carga() {
+  const [niv, el, fa, av, r, pr] = await Promise.all([todo('niveles', '*', 'orden'), todo('elementos', 'id,nivel,especialidad,tipo,grupo,geom,existente,m3,area', 'id'),
+    todo('elemento_fase', 'id,fase,importe', 'id'), todo('avance', 'id,elemento,estado,pct,fecha,nota,creado,capturo', 'id'), sb.rpc('mi_rol'), todo('programa', 'nivel,actividad,grupo,fase,inicio,fin', 'id')]);
+  rol = r.data || 'ninguno';
+  const { data: esp } = await sb.from('especialidades').select('*');
+  D = { niv: niv.filter(n => el.some(e => e.nivel === n.id)), el: new Map(el.map(e => [e.id, { ...e, fases: {} }])), av, esp: esp || [], pr };
+  for (const f of fa) { const e = D.el.get(f.id); if (e) e.fases[f.fase] = (e.fases[f.fase] || 0) + +f.importe; }
+  for (const e of D.el.values()) e.total = Object.values(e.fases).reduce((a, b) => a + b, 0);
+}
+function estadoAl(fecha) {   // ultimo movimiento por elemento hasta la fecha (fecha y luego hora de captura)
+  const m = new Map();
+  for (const a of D.av) { if (a.fecha > fecha) continue; const p = m.get(a.elemento);
+    if (!p || a.fecha > p.fecha || (a.fecha === p.fecha && a.creado > p.creado)) m.set(a.elemento, a); }
+  return m;
+}
+function ganado(e, a) {
+  if (!a) return 0;
+  if (e.tipo === 'GEN') return e.total * (+a.pct || 0) / 100;
+  const r = RANGO[a.estado] || 0; let s = 0;
+  for (const [f, v] of Object.entries(e.fases)) if (r >= RANGO[f]) s += v; return s;
+}
+
+// ---------- 3D: plano azul que se llena de concreto ----------
+const vista = $('vista'), esc = new THREE.Scene();
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cam = new THREE.PerspectiveCamera(35, 1, .5, 3000);
+const ren = new THREE.WebGLRenderer({ antialias: true, alpha: true }); ren.setPixelRatio(Math.min(devicePixelRatio, 2));
+ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.05; vista.prepend(ren.domElement);
+const r2 = new CSS2DRenderer(); r2.domElement.className = 'capa2d'; vista.append(r2.domElement);
+const ctl = new OrbitControls(cam, ren.domElement); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.maxPolarAngle = Math.PI * .495;
+esc.environment = new THREE.PMREMGenerator(ren).fromScene(new RoomEnvironment(), .04).texture;
+const sol = new THREE.DirectionalLight(0xfff4e6, 1.4); sol.position.set(60, 120, 40); esc.add(sol, new THREE.AmbientLight(0x9cc3ee, .25));
+const caja = new THREE.BoxGeometry(1, 1, 1), bordes = new THREE.EdgesGeometry(caja);
+const MAT = {
+  pendiente: new THREE.MeshBasicMaterial({ color: 0x9cc3ee, transparent: true, opacity: .05, depthWrite: false }),
+  armado: new THREE.MeshStandardMaterial({ color: 0xc8742b, roughness: .55, metalness: .45 }),
+  cimbrado: new THREE.MeshStandardMaterial({ color: 0xd9b26f, roughness: .85 }),
+  colado: new THREE.MeshStandardMaterial({ color: 0xe4e2dc, roughness: .92 }),
+  existente: new THREE.MeshStandardMaterial({ color: 0x7d8590, roughness: .95 }) };
+const MATL = {}; for (const k in MAT) { MATL[k] = MAT[k].clone(); if (k !== 'pendiente') { MATL[k].transparent = true; MATL[k].opacity = .72; } }
+const MSEL = new THREE.MeshStandardMaterial({ color: 0x00a98c, emissive: 0x00a98c, emissiveIntensity: .45, roughness: .4 });
+const LINP = new THREE.LineBasicMaterial({ color: 0x9cc3ee, transparent: true, opacity: .55 });   // pieza pendiente: solo su trazo
+const LIN = new THREE.LineBasicMaterial({ color: 0x0b2a52, transparent: true, opacity: .35 });
+const mallas = new Map(), tags = new Map(); let rejilla = null;
+function arma3D() {
+  for (const e of D.el.values()) { const g = e.geom; if (!g || g.x0 == null) continue;
+    const m = new THREE.Mesh(caja); m.scale.set(Math.max(g.x1 - g.x0, .05), Math.max(g.z1 - g.z0, .05), Math.max(g.y1 - g.y0, .05));
+    m.position.set((g.x0 + g.x1) / 2, (g.z0 + g.z1) / 2, (g.y0 + g.y1) / 2); m.userData.id = e.id;
+    m.add(new THREE.LineSegments(bordes, LIN)); esc.add(m); mallas.set(e.id, m); }
+  const b = new THREE.Box3(); mallas.forEach(m => b.expandByObject(m)); const s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+  // rejilla de plano en el desplante
+  rejilla = new THREE.GridHelper(Math.ceil(Math.max(s.x, s.z) * 2.2 / 5) * 5, Math.ceil(Math.max(s.x, s.z) * 2.2 / 5), 0x3d6ea8, 0x1d4677);
+  rejilla.position.set(c.x, b.min.y - .02, c.z); rejilla.material.transparent = true; rejilla.material.opacity = .35; esc.add(rejilla);
+  // etiqueta de cada nivel a la derecha de la torre, a su altura
+  for (const n of D.niv) { const ms = [...mallas.values()].filter(m => D.el.get(m.userData.id).nivel === n.id); if (!ms.length || n.id === 'BOY') continue;
+    const bn = new THREE.Box3(); ms.forEach(m => bn.expandByObject(m));
+    const d = document.createElement('button'); d.className = 'tag'; d.type = 'button'; d.title = 'Ver solo ' + n.nombre;
+    d.innerHTML = '<b></b><span></span><em></em>'; d.children[0].textContent = n.id === 'PB' ? 'PB' : n.id === 'SOB' ? 'Sobrepaso' : n.nombre.replace('Nivel ', 'N');
+    d.children[1].textContent = '+' + (+n.elev).toFixed(2); d.onclick = () => solo(n.id);
+    const o = new CSS2DObject(d); o.position.set(b.max.x + 2.5, bn.max.y, (b.min.z + b.max.z) / 2); o.center.set(0, .5); esc.add(o); tags.set(n.id, o); }
+  enfoca(!quieto);
+}
+let vuelo = null;   // transicion de camara: lo que cambio se ve llegar
+function enfoca(entrada) {
+  const b = new THREE.Box3(); mallas.forEach(m => m.visible !== false && b.expandByObject(m)); if (b.isEmpty()) return;
+  const c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()), r = Math.max(s.x, s.y * .8, s.z);
+  const destino = new THREE.Vector3(c.x + r * 1.25, c.y + r * .5, c.z + r * 1.9); c.x += r * .08;
+  if (entrada) { cam.position.set(c.x + r * 2.6, c.y + r * 1.6, c.z + r * 3.2); ctl.target.copy(c); }
+  vuelo = quieto && !entrada ? null : { t0: performance.now(), d: entrada ? 2200 : 650, p0: cam.position.clone(), p1: destino, c0: ctl.target.clone(), c1: c };
+  if (!vuelo) { cam.position.copy(destino); ctl.target.copy(c); }
+}
+function solo(id) { ver.niv = new Set([id]); marcaNiv(); pinta(); enfoca(); }
+let sobre = null;
+function pinta() {
+  const est = estadoAl($('fVista').value || hoy());
+  for (const [id, m] of mallas) { const e = D.el.get(id), a = est.get(id);
+    m.visible = ver.niv.has(e.nivel) && ver.tipo.has(e.tipo) && ver.esp.has(e.especialidad);
+    const k = a && a.estado !== 'pendiente' ? a.estado : e.existente ? 'existente' : 'pendiente';
+    m.material = sel.has(id) ? MSEL : e.tipo === 'LOS' ? MATL[k] : MAT[k];
+    m.children[0].material = k === 'pendiente' && !sel.has(id) ? LINP : LIN; m.userData.k = k; }
+  for (const [n, o] of tags) o.visible = ver.niv.has(n);
+  resumen(est);
+}
+function tam() { const w = vista.clientWidth, h = vista.clientHeight; if (!w || !h) return; ren.setSize(w, h, false); r2.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+new ResizeObserver(tam).observe(vista);
+const suave = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+ren.setAnimationLoop(now => {
+  if (vuelo) { const t = Math.min(1, (now - vuelo.t0) / vuelo.d), k = suave(t);
+    cam.position.lerpVectors(vuelo.p0, vuelo.p1, k); ctl.target.lerpVectors(vuelo.c0, vuelo.c1, k); if (t >= 1) vuelo = null; }
+  ctl.update(); ren.render(esc, cam); r2.render(esc, cam); });
+ctl.addEventListener('start', () => vuelo = null);
+const ray = new THREE.Raycaster(), pt = new THREE.Vector2();
+function pico(ev) { const r = ren.domElement.getBoundingClientRect(); pt.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(pt, cam); const h = ray.intersectObjects([...mallas.values()].filter(m => m.visible), false);
+  // losas y piezas pendientes son casi transparentes: se prefiere la pieza solida mas cercana
+  return (h.find(x => D.el.get(x.object.userData.id).tipo !== 'LOS') || h[0])?.object.userData.id; }
+let abajo = null;
+ren.domElement.addEventListener('pointerdown', e => abajo = [e.clientX, e.clientY]);
+ren.domElement.addEventListener('pointerup', e => { if (!abajo || Math.hypot(e.clientX - abajo[0], e.clientY - abajo[1]) > 5) return;
+  const id = pico(e), mas = e.ctrlKey || e.shiftKey || e.metaKey || $('multi').checked;
+  if (!mas) sel.clear(); if (id) sel.has(id) && mas ? sel.delete(id) : sel.add(id); pinta(); });
+const ESTN = { pendiente: 'Pendiente', armado: 'Armado', cimbrado: 'Cimbrado', colado: 'Colado', existente: 'Existente' };
+ren.domElement.addEventListener('pointermove', e => { const t = $('tip'), id = e.buttons ? null : pico(e);
+  if (sobre && sobre !== id) { const m = mallas.get(sobre); if (m && m.material !== MSEL) m.children[0].material = m.userData.k === 'pendiente' ? LINP : LIN; }
+  sobre = id; if (!id) { t.style.display = 'none'; return; }
+  const m = mallas.get(id); if (m.material !== MSEL) m.children[0].material = LHOV;
+  const el = D.el.get(id), r = vista.getBoundingClientRect(); t.innerHTML = '<b></b><span></span>';
+  t.children[0].textContent = id; t.children[1].textContent = `${ESTN[m.userData.k]} · ${mon(el.total)}`;
+  t.style.display = 'block'; t.style.left = e.clientX - r.left + 14 + 'px'; t.style.top = e.clientY - r.top + 14 + 'px'; });
+ren.domElement.addEventListener('pointerleave', () => $('tip').style.display = 'none');
+const LHOV = new THREE.LineBasicMaterial({ color: 0xffffff });
+// vistas rapidas
+document.querySelectorAll('[data-vista]').forEach(b => b.onclick = () => {
+  const bx = new THREE.Box3(); mallas.forEach(m => m.visible && bx.expandByObject(m)); if (bx.isEmpty()) return;
+  const c = bx.getCenter(new THREE.Vector3()), s = bx.getSize(new THREE.Vector3()), r = Math.max(s.x, s.y, s.z), v = b.dataset.vista;
+  const p = v === 'planta' ? new THREE.Vector3(c.x, c.y + r * 1.9, c.z + .01) : v === 'frente' ? new THREE.Vector3(c.x, c.y, c.z + r * 2.2) : new THREE.Vector3(c.x + r * 1.25, c.y + r * .5, c.z + r * 1.9);
+  vuelo = { t0: performance.now(), d: quieto ? 1 : 650, p0: cam.position.clone(), p1: p, c0: ctl.target.clone(), c1: c }; });
+// reproducir la obra: la fecha de vista avanza dia por dia desde el primer avance hasta hoy
+let repro = null;
+$('bRepro').onclick = () => {
+  if (repro) { clearInterval(repro); repro = null; $('bRepro').textContent = 'Reproducir la obra'; return; }
+  const fs = D.av.map(a => a.fecha).sort(); if (!fs.length) { $('rFecha').textContent = 'Aún no hay avance capturado'; return; }
+  let d = Date.parse(fs[0] + 'T12:00:00Z'); const fin = Date.parse(hoy() + 'T12:00:00Z'), paso = Math.max(864e5, (fin - d) / 120);
+  $('bRepro').textContent = 'Detener';
+  repro = setInterval(() => { $('fVista').value = new Date(Math.min(d, fin)).toISOString().slice(0, 10); pinta();
+    if (d >= fin) { clearInterval(repro); repro = null; $('bRepro').textContent = 'Reproducir la obra'; } d += paso; }, quieto ? 400 : 50);
+};
+
+// ---------- paneles ----------
+function listas() {
+  const ln = $('listaNiv'); ln.innerHTML = '';
+  for (const n of D.niv) { ver.niv.add(n.id);
+    const d = document.createElement('div'); d.className = 'niv';
+    d.innerHTML = `<input type="checkbox" checked><span></span><em></em><div class="bar"><span></span></div>`;
+    d.querySelector('span').textContent = n.nombre; d.dataset.n = n.id;
+    d.querySelector('input').onchange = ev => { ev.target.checked ? ver.niv.add(n.id) : ver.niv.delete(n.id); pinta(); };
+    d.children[1].onclick = () => solo(n.id);
+    ln.append(d); }
+  const lt = $('listaTipos'); lt.innerHTML = '';
+  for (const [k, t] of Object.entries(TIPOS)) { const l = document.createElement('label'); l.className = 'ck';
+    l.innerHTML = '<input type="checkbox" checked><span></span>'; l.querySelector('span').textContent = t;
+    l.querySelector('input').onchange = ev => { ev.target.checked ? ver.tipo.add(k) : ver.tipo.delete(k); pinta(); }; lt.append(l); }
+  const le = $('listaEsp'); le.innerHTML = '';
+  for (const s of D.esp) { ver.esp.add(s.id); const l = document.createElement('label'); l.className = 'ck';
+    l.innerHTML = '<input type="checkbox" checked><span></span>'; l.querySelector('span').textContent = s.nombre;
+    l.querySelector('input').onchange = ev => { ev.target.checked ? ver.esp.add(s.id) : ver.esp.delete(s.id); pinta(); }; le.append(l); }
+  const es = $('estados'); es.innerHTML = '';
+  for (const [k, t] of EST) { const b = document.createElement('button'); b.className = 'btn e'; b.textContent = t; b.dataset.e = k;
+    b.style.borderLeft = '6px solid #' + COLOR[k].toString(16).padStart(6, '0');
+    b.onclick = () => { estadoSel = k; es.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); $('bGuardar').disabled = !sel.size; }; es.append(b); }
+}
+function marcaNiv() { document.querySelectorAll('#listaNiv .niv').forEach(d => d.querySelector('input').checked = ver.niv.has(d.dataset.n)); }
+$('nTodos').onclick = () => { ver.niv = new Set(D.niv.map(n => n.id)); marcaNiv(); pinta(); enfoca(); };
+$('nNinguno').onclick = () => { ver.niv.clear(); marcaNiv(); pinta(); };
+$('sVisibles').onclick = () => { sel = new Set([...mallas].filter(([, m]) => m.visible).map(([id]) => id)); pinta(); };
+$('sLimpiar').onclick = () => { sel.clear(); pinta(); };
+$('fVista').onchange = pinta;
+
+function resumen(est) {
+  let P = 0, E = 0, nc = 0, np = 0; const pn = {};
+  for (const e of D.el.values()) { const g = ganado(e, est.get(e.id)); P += e.total; E += g;
+    (pn[e.nivel] ||= [0, 0]); pn[e.nivel][0] += e.total; pn[e.nivel][1] += g;
+    if (e.tipo !== 'GEN') { np++; if (est.get(e.id)?.estado === 'colado') nc++; } }
+  $('kPpto').textContent = mon(P); $('kEje').textContent = mon(E); $('kPct').textContent = pc(P ? E / P : 0);
+  $('kCol').textContent = `${nc} de ${np}`; $('kFecha').textContent = ($('fVista').value || hoy()).split('-').reverse().join('-').replace(/^(\d\d-\d\d-)\d\d/, '$1');
+  document.querySelectorAll('#listaNiv .niv').forEach(d => { const [p, g] = pn[d.dataset.n] || [0, 0];
+    d.querySelector('em').textContent = pc(p ? g / p : 0); d.querySelector('.bar span').style.width = (p ? 100 * g / p : 0) + '%';
+    const t = tags.get(d.dataset.n); if (t) t.element.querySelector('em').textContent = pc(p ? g / p : 0); });
+  $('barra').style.width = (P ? 100 * E / P : 0) + '%'; $('rFecha').textContent = ($('fVista').value || hoy()).split('-').reverse().join('-').replace(/-20(\d\d)$/, '-$1');
+  // seleccion
+  let sp = 0, sg = 0; for (const id of sel) { const e = D.el.get(id); sp += e.total; sg += ganado(e, est.get(id)); }
+  const si = $('selInfo');
+  if (!sel.size) si.textContent = 'Nada seleccionado.';
+  else { const uno = sel.size === 1 ? D.el.get([...sel][0]) : null, a = uno && est.get(uno.id);
+    si.innerHTML = ''; const t = document.createElement('div');
+    t.textContent = uno ? `${uno.id} · ${TIPOS[uno.tipo] || uno.tipo}${uno.existente ? ' (existente)' : ''} · ${uno.m3 ? (+uno.m3).toFixed(2) + ' m³' : uno.area ? (+uno.area).toFixed(1) + ' m²' : ''}` : `${sel.size} piezas`;
+    const u = document.createElement('div'); u.className = 'num'; u.textContent = `Presupuesto ${mon(sp)} · ejecutado ${mon(sg)}`;
+    si.append(t, u);
+    if (uno) { const s = document.createElement('div'); s.textContent = 'Estado: ' + (a ? `${a.estado} (${a.fecha.split('-').reverse().join('-')})` : 'pendiente'); si.append(s); } }
+  $('bGuardar').disabled = !(sel.size && estadoSel);
+  // partidas generales de los niveles visibles
+  const tg = $('tGen'); tg.innerHTML = '';
+  const ordN = Object.fromEntries(D.niv.map(n => [n.id, n.orden]));
+  for (const e of [...D.el.values()].sort((a, b) => ordN[a.nivel] - ordN[b.nivel] || a.grupo.localeCompare(b.grupo))) { if (e.tipo !== 'GEN' || !ver.niv.has(e.nivel)) continue;
+    const a = est.get(e.id), tr = tg.insertRow(); tr.insertCell().textContent = `${e.nivel} · ${e.grupo.toLowerCase()}`;
+    const c = tr.insertCell(); c.className = 'r'; c.textContent = mon(e.total);
+    const p = tr.insertCell(); p.className = 'r';
+    if (rol === 'admin' || rol === 'residente') { const i = document.createElement('input'); i.type = 'number'; i.min = 0; i.max = 100; i.step = 5; i.style.width = '64px';
+      i.value = a ? +a.pct || 0 : 0; i.title = '% avance'; i.onchange = () => guardaGen(e.id, +i.value); p.append(i, '%'); }
+    else p.textContent = (a ? +a.pct || 0 : 0) + '%'; }
+  if (!tg.rows.length) tg.insertRow().insertCell().textContent = 'Ninguna en los niveles visibles.';
+  // bitacora
+  const tl = $('tLog'); tl.innerHTML = '';
+  for (const a of [...D.av].sort((x, y) => y.creado.localeCompare(x.creado)).slice(0, 25)) { const tr = tl.insertRow();
+    tr.insertCell().textContent = a.fecha.split('-').reverse().join('-').replace(/-20(\d\d)$/, '-$1');
+    tr.insertCell().textContent = a.elemento; tr.insertCell().textContent = a.estado === 'avance' ? a.pct + '%' : a.estado; }
+}
+
+async function inserta(filas) {
+  const { data, error } = await sb.from('avance').insert(filas.map(f => ({ ...f, capturo: yo }))).select('id,elemento,estado,pct,fecha,nota,creado,capturo');
+  if (error) throw error; D.av.push(...data);
+}
+$('bGuardar').onclick = async () => {
+  const f = $('fCaptura').value || hoy(), n = $('nota').value.trim() || null, ids = [...sel].filter(id => D.el.get(id).tipo !== 'GEN');
+  if (!ids.length || !estadoSel) return; $('bGuardar').disabled = true; $('gMsg').textContent = 'Guardando…';
+  try { for (let i = 0; i < ids.length; i += 500) await inserta(ids.slice(i, i + 500).map(elemento => ({ elemento, estado: estadoSel, fecha: f, nota: n })));
+    $('gMsg').textContent = `Guardado: ${ids.length} piezas como ${estadoSel}.`; $('nota').value = ''; sel.clear(); pinta(); }
+  catch (e) { $('gMsg').textContent = 'No se guardó: ' + e.message; $('bGuardar').disabled = false; }
+};
+async function guardaGen(id, pct) {
+  try { await inserta([{ elemento: id, estado: 'avance', pct: Math.max(0, Math.min(100, pct)), fecha: $('fCaptura').value || hoy() }]); $('gMsg').textContent = `Guardado ${id}: ${pct}%.`; pinta(); }
+  catch (e) { $('gMsg').textContent = 'No se guardó: ' + e.message; }
+}
+
+// ---------- programa y curva S ----------
+const dia = s => Date.parse(s + 'T12:00:00Z') / 864e5 | 0, fdia = d => new Date(d * 864e5).toISOString().slice(0, 10);
+const ddmm = s => s.split('-').reverse().join('-').replace(/-20(\d\d)$/, '-$1');
+const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+function montos() {   // presupuesto por nivel, grupo y fase (lo repartido en elementos)
+  const m = {}; for (const e of D.el.values()) for (const [f, v] of Object.entries(e.fases)) { const k = e.nivel + '|' + e.grupo + '|' + f; m[k] = (m[k] || 0) + v; } return m;
+}
+function programado(d, nivel) {   // cada renglon del programa gana su monto en linea recta de inicio a fin
+  const m = D.mon ||= montos(); let s = 0;
+  for (const r of D.pr) { if (!r.fase || (nivel && r.nivel !== nivel)) continue; const a = dia(r.inicio), b = dia(r.fin) + 1;
+    s += (m[r.nivel + '|' + r.grupo + '|' + r.fase] || 0) * Math.max(0, Math.min(1, (d + 1 - a) / (b - a))); } return s;
+}
+function real(d) { const est = estadoAl(fdia(d)), pn = {}; let t = 0;
+  for (const e of D.el.values()) { const g = ganado(e, est.get(e.id)); t += g; pn[e.nivel] = (pn[e.nivel] || 0) + g; } return [t, pn]; }
+function vistaPrograma() {
+  const P = [...D.el.values()].reduce((a, e) => a + e.total, 0), H = dia(hoy());
+  const d0 = Math.min(...D.pr.map(r => dia(r.inicio)), ...D.av.map(a => dia(a.fecha))), d1 = Math.max(...D.pr.map(r => dia(r.fin)), H);
+  const pts = []; for (let d = d0; ; d += 7) { const x = Math.min(d, d1); pts.push([x, programado(x) / P, x <= H ? real(x)[0] / P : null]); if (x >= d1) break; }
+  if (H > d0 && H < d1) { pts.push([H, programado(H) / P, real(H)[0] / P]); pts.sort((a, b) => a[0] - b[0]); }
+  const W = 900, Hh = 300, L = 46, R = 90, T = 14, B = 30, X = d => L + (d - d0) / (d1 - d0) * (W - L - R), Y = v => T + (1 - v) * (Hh - T - B);
+  const pl = k => pts.filter(p => p[k] != null).map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[k]).toFixed(1)).join('');
+  let g = ''; for (const v of [0, .25, .5, .75, 1]) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e3e7ee"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#6b7380">${v * 100}%</text>`;
+  for (let d = d0; d <= d1; d++) { const f = fdia(d); if (f.endsWith('-01')) g += `<text x="${X(d)}" y="${Hh - 10}" text-anchor="middle" font-size="11" fill="#6b7380">${MES[+f.slice(5, 7) - 1]} ${f.slice(2, 4)}</text>`; }
+  const ult = pts.filter(p => p[2] != null).pop(), fin = pts[pts.length - 1];
+  $('curva').style.position = 'relative';
+  $('curva').innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Curva S programada contra real">${g}
+    <line x1="${X(H)}" x2="${X(H)}" y1="${T}" y2="${Hh - B}" stroke="#d1495b" stroke-width="1.5"/><text x="${X(H) + 4}" y="${T + 10}" font-size="11" fill="#d1495b">hoy</text>
+    <path d="${pl(1)}" fill="none" stroke="#2F5E9E" stroke-width="2" stroke-dasharray="6 4"/><path d="${pl(2)}" fill="none" stroke="#00896F" stroke-width="2"/>
+    <text x="${X(fin[0]) + 6}" y="${Y(fin[1]) + 4}" font-size="12" fill="#2b2f36">Programado</text>
+    ${ult ? `<circle cx="${X(ult[0])}" cy="${Y(ult[2])}" r="4" fill="#00896F" stroke="#fff" stroke-width="2"/><text x="${X(ult[0]) + 8}" y="${Y(ult[2]) - 8}" font-size="12" fill="#2b2f36">Real ${pc(ult[2])}</text>` : ''}
+    <line id="cx" y1="${T}" y2="${Hh - B}" stroke="#6b7380" stroke-width="1" visibility="hidden"/><rect x="${L}" y="${T}" width="${W - L - R}" height="${Hh - T - B}" fill="transparent" id="hit"/></svg>
+    <div class="fila mu"><span style="color:#2F5E9E">– – Programado</span><span style="color:#00896F">—— Real</span></div><div class="tt" hidden></div>`;
+  const sv = $('curva').querySelector('svg'), tt = $('curva').querySelector('.tt'), cx = sv.querySelector('#cx');
+  sv.querySelector('#hit').onpointermove = ev => { const r = sv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * W;
+    const p = pts.reduce((a, b) => Math.abs(X(b[0]) - x) < Math.abs(X(a[0]) - x) ? b : a);
+    cx.setAttribute('x1', X(p[0])); cx.setAttribute('x2', X(p[0])); cx.setAttribute('visibility', 'visible');
+    tt.hidden = false; tt.textContent = '';
+    [ddmm(fdia(p[0])), `Programado ${pc(p[1])} · ${mon(p[1] * P)}`, p[2] == null ? 'Real: aún no llega' : `Real ${pc(p[2])} · ${mon(p[2] * P)}`]
+      .forEach(t => { const d = document.createElement('div'); d.textContent = t; tt.append(d); });
+    tt.style.left = Math.min(X(p[0]) / W * r.width + 10, r.width - 210) + 'px'; tt.style.top = '10px'; };
+  sv.querySelector('#hit').onpointerleave = () => { tt.hidden = true; cx.setAttribute('visibility', 'hidden'); };
+  // gantt por nivel
+  const [, rn] = real(H), tb = $('gantt');
+  tb.innerHTML = '<tr><td><b>Nivel</b></td><td><b>Programa</b></td><td></td><td class="r"><b>Real</b></td><td class="r"><b>Estado</b></td></tr>';
+  const G = d => ((d - d0) / (d1 - d0 + 1) * 100).toFixed(2) + '%';
+  for (const n of D.niv) { const rs = D.pr.filter(r => r.nivel === n.id && r.grupo !== 'TORRE GRUA'); if (!rs.length) continue;
+    const a = Math.min(...rs.map(r => dia(r.inicio))), b = Math.max(...rs.map(r => dia(r.fin)));
+    const tot = [...D.el.values()].filter(e => e.nivel === n.id).reduce((s, e) => s + e.total, 0), fr = tot ? (rn[n.id] || 0) / tot : 0;
+    const av = D.av.filter(x => D.el.get(x.elemento)?.nivel === n.id).map(x => dia(x.fecha));
+    // atraso: dias desde que el programa pedia el avance que hoy tiene el nivel
+    let at = 0; if (fr < .999) { let d = a; while (d <= b && programado(d, n.id) / tot <= fr + 1e-9) d++; at = Math.max(0, H - d + 1); }
+    const tr = tb.insertRow(); tr.insertCell().textContent = n.nombre;
+    const c = tr.insertCell(); c.textContent = ddmm(fdia(a)) + ' a ' + ddmm(fdia(b)); c.className = 'mu';
+    tr.insertCell().innerHTML = `<div class="trk"><i class="p" style="left:${G(a)};width:calc(${G(b + 1)} - ${G(a)})"></i>${av.length ? `<i class="r" style="left:${G(Math.min(...av))};width:calc(${G(Math.max(...av) + 1)} - ${G(Math.min(...av))})"></i>` : ''}<i class="h" style="left:${G(H)}"></i></div>`;
+    const r = tr.insertCell(); r.className = 'r'; r.textContent = pc(fr);
+    const e = tr.insertCell(); e.className = 'r ' + (at ? 'atr' : 'ok');
+    e.textContent = fr >= .999 ? 'Terminado' : at ? `Atraso ${at} días` : H < a ? (fr > 0 ? 'Adelantado' : 'Por iniciar') : 'A tiempo'; }
+}
+$('bVista').onclick = () => { const p = $('prog').hidden; $('prog').hidden = !p; $('vista').hidden = p; $('bVista').textContent = p ? 'Ver 3D' : 'Ver programa'; if (p) vistaPrograma(); else tam(); };
+
+async function arranca() {
+  const { data: { session } } = await sb.auth.getSession(); if (!session) return;
+  yo = session.user.id; $('login').style.display = 'none';
+  try { await carga(); } catch (e) { alert('No se pudieron leer los datos: ' + e.message); return; }
+  if (rol === 'ninguno') { $('login').style.display = 'flex'; msg('Tu acceso aún no tiene permiso. Pídele a Carlos que te asigne un rol.'); return; }
+  document.body.classList.toggle('ro', !(rol === 'admin' || rol === 'residente'));
+  $('fVista').value = $('fCaptura').value = hoy(); listas(); arma3D(); tam(); pinta();
+}
+arranca();
+</script>
+</body>
+</html>
