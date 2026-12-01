@@ -148,6 +148,14 @@ td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <table id="tGen"></table>
   <h2>Últimos movimientos</h2>
   <table id="tLog"></table>
+  <div id="accesos" hidden>
+    <h2>Accesos <span class="mu">solo entra quien invites</span></h2>
+    <form id="fInv" class="fila"><input type="email" id="iCorreo" placeholder="correo@empresa.com" required>
+      <select id="iRol"><option value="residente">Captura avance</option><option value="lectura">Solo ve</option></select>
+      <button class="btn pri">Invitar</button></form>
+    <div id="iMsg" class="mu"></div>
+    <table id="tInv"></table>
+  </div>
 </aside>
 </main>
 
@@ -467,12 +475,39 @@ function vistaPrograma() {
 }
 $('bVista').onclick = () => { const p = $('prog').hidden; $('prog').hidden = !p; $('vista').hidden = p; $('bVista').textContent = p ? 'Ver 3D' : 'Ver programa'; if (p) vistaPrograma(); else tam(); };
 
+// accesos: el admin invita; el correo se arma en su Gmail
+const ROLN = { residente: 'Captura avance', lectura: 'Solo ve' };
+async function accesos() {
+  $('accesos').hidden = false;
+  const { data, error } = await sb.from('invitados').select('correo,rol').order('correo'); if (error) { $('iMsg').textContent = error.message; return; }
+  const t = $('tInv'); t.innerHTML = '';
+  for (const x of data) { const tr = t.insertRow(); tr.insertCell().textContent = x.correo; tr.insertCell().textContent = ROLN[x.rol];
+    const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = 'Quitar';
+    b.onclick = async () => { if (!confirm('¿Quitar el acceso de ' + x.correo + '?')) return; await sb.from('invitados').delete().eq('correo', x.correo); accesos(); };
+    tr.insertCell().append(b); }
+}
+$('fInv').onsubmit = async e => { e.preventDefault(); const c = $('iCorreo').value.trim().toLowerCase(), r = $('iRol').value;
+  const { error } = await sb.from('invitados').upsert({ correo: c, rol: r }); if (error) { $('iMsg').textContent = 'No se pudo: ' + error.message; return; }
+  const pag = location.href.split(/[?#]/)[0];
+  const cuerpo = `Hola:
+
+Te di acceso al control de avance de Torre La Fortuna (${ROLN[r].toLowerCase()}).
+
+1. Abre ${pag}
+2. Escribe este correo (${c}) y una contraseña de 8 caracteres o más.
+3. Da clic en "Crear mi acceso".
+
+Saludos.`;
+  open('https://mail.google.com/mail/?view=cm&to=' + encodeURIComponent(c) + '&su=' + encodeURIComponent('Acceso al control de avance Torre La Fortuna') + '&body=' + encodeURIComponent(cuerpo), '_blank');
+  $('iMsg').textContent = 'Listo: ' + c + ' ya tiene permiso. Revisa y manda el correo que se abrió.'; $('iCorreo').value = ''; accesos(); };
+
 async function arranca() {
   const { data: { session } } = await sb.auth.getSession(); if (!session) return;
   yo = session.user.id; $('login').style.display = 'none';
   try { await carga(); } catch (e) { alert('No se pudieron leer los datos: ' + e.message); return; }
-  if (rol === 'ninguno') { $('login').style.display = 'flex'; msg('Tu acceso aún no tiene permiso. Pídele a Carlos que te asigne un rol.'); return; }
+  if (rol === 'ninguno') { $('login').style.display = 'flex'; msg('Tu correo no está invitado. Pídele a Carlos que te invite.'); return; }
   document.body.classList.toggle('ro', !(rol === 'admin' || rol === 'residente'));
+  if (rol === 'admin') accesos();
   $('fVista').value = $('fCaptura').value = hoy(); listas(); arma3D(); tam(); pinta();
 }
 arranca();
