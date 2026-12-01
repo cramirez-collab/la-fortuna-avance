@@ -111,6 +111,8 @@ td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <div id="listaTipos"></div>
   <h2>Especialidades</h2>
   <div id="listaEsp"></div>
+  <h2>Planos</h2>
+  <div id="listaPlanos" class="mu">Cargando…</div>
 </aside>
 
 <div id="vista"><div class="tip" id="tip"></div>
@@ -501,13 +503,25 @@ Saludos.`;
   open('https://mail.google.com/mail/?view=cm&to=' + encodeURIComponent(c) + '&su=' + encodeURIComponent('Acceso al control de avance Torre La Fortuna') + '&body=' + encodeURIComponent(cuerpo), '_blank');
   $('iMsg').textContent = 'Listo: ' + c + ' ya tiene permiso. Revisa y manda el correo que se abrió.'; $('iCorreo').value = ''; accesos(); };
 
+// planos: espacio privado, se abren con liga temporal
+async function planos() {
+  const d = $('listaPlanos'), { data, error } = await sb.storage.from('planos').list('', { sortBy: { column: 'name', order: 'asc' } });
+  if (error) { d.textContent = 'No se pudieron leer los planos.'; return; }
+  d.textContent = data.length ? '' : 'Aún no hay planos.';
+  for (const f of data) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.style.cssText = 'display:block;width:100%;text-align:left;margin:4px 0';
+    b.textContent = f.name.replace(/\.pdf$/i, '');
+    b.onclick = async () => { const w = open('', '_blank'); const { data: u, error } = await sb.storage.from('planos').createSignedUrl(f.name, 3600);
+      if (error) { w.close(); alert('No se pudo abrir el plano.'); } else w.location = u.signedUrl; };
+    d.append(b); }
+}
+
 async function arranca() {
   const { data: { session } } = await sb.auth.getSession(); if (!session) return;
   yo = session.user.id; $('login').style.display = 'none';
   try { await carga(); } catch (e) { alert('No se pudieron leer los datos: ' + e.message); return; }
   if (rol === 'ninguno') { $('login').style.display = 'flex'; msg('Tu correo no está invitado. Pídele a Carlos que te invite.'); return; }
   document.body.classList.toggle('ro', !(rol === 'admin' || rol === 'residente'));
-  if (rol === 'admin') accesos();
+  if (rol === 'admin') accesos(); planos();
   $('fVista').value = $('fCaptura').value = hoy(); listas(); arma3D(); tam(); pinta();
 }
 arranca();
