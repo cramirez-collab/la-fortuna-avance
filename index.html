@@ -96,7 +96,7 @@ td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     
     <div class="kpi"><small>Piezas coladas</small><b id="kCol">…</b></div>
   </div>
-  <button class="btn" id="bVista">Ver programa</button><button class="btn" id="bSalir">Salir</button>
+  <button class="btn" id="bVista">Ver programa</button><button class="btn" id="bClave">Poner contraseña</button><button class="btn" id="bSalir">Salir</button>
   <div id="barra"></div>
 </header>
 
@@ -195,6 +195,9 @@ $('bLiga').onclick = async () => { const c = $('lCorreo').value.trim(); if (!c) 
 $('bCrear').onclick = async () => { if (!$('fLogin').reportValidity()) return; msg('Creando…');
   const { data, error } = await sb.auth.signUp({ email: $('lCorreo').value.trim(), password: $('lPass').value, options: { emailRedirectTo: location.href.split('#')[0] } });
   if (error) msg('No se pudo: ' + error.message); else if (data.session) arranca(); else msg('Listo. Revisa tu correo, confirma y luego entra aquí.'); };
+$('bClave').onclick = async () => { const p = prompt('Escribe tu nueva contraseña (8 caracteres o más):'); if (!p) return;
+  if (p.length < 8) { alert('Debe tener 8 caracteres o más.'); return; }
+  const { error } = await sb.auth.updateUser({ password: p }); alert(error ? 'No se pudo: ' + error.message : 'Listo. Desde ahora entras con tu correo y esta contraseña.'); };
 $('bSalir').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 
 // ---------- datos ----------
