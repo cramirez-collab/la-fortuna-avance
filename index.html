@@ -11,7 +11,7 @@
 <style>
 :root{--az:#012C62;--ve:#00A98C;--tx:#22262d;--mu:#667085;--li:#e4e8ef;--bg:#f2f4f7;--pa:#fff;
   --noche:#0b2a52;--noche2:#061a35;--trazo:#9cc3ee;
-  --pend:#9cc3ee;--arm:#c8742b;--cim:#d9b26f;--col:#e4e2dc;--exi:#7d8590}
+  --pend:#7d9cc4;--arm:#c8742b;--cim:#d9b26f;--col:#b8b4a9;--exi:#7d8590}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
 body{font-family:Poppins,system-ui,Arial,sans-serif;font-size:14px;line-height:1.45;color:var(--tx);background:var(--bg)}
 button,input,select{font:inherit}
@@ -29,18 +29,18 @@ aside{background:var(--pa);overflow:auto;padding:16px 16px;border-right:1px soli
 aside.der{border-right:0;border-left:1px solid var(--li)}
 h2{font-size:13px;font-weight:600;color:var(--az);margin:20px 0 8px}
 h2:first-child{margin-top:0}h2 .mu{font-weight:400}
-#vista{position:relative;min-height:300px;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,#123a6b 0%,var(--noche) 45%,var(--noche2) 100%)}
+#vista{position:relative;min-height:300px;overflow:hidden;background:#fff}
 #vista canvas{display:block;width:100%;height:100%}
 .capa2d{position:absolute;inset:0;pointer-events:none}
-.tag{pointer-events:auto;display:flex;gap:8px;align-items:baseline;background:none;border:0;border-left:1px solid #9cc3ee80;padding:0 0 0 8px;color:#cfe2f7;font-size:11px;cursor:pointer;white-space:nowrap}
-.tag b{font-weight:600;color:#fff;min-width:22px}.tag span{color:#7fa6d1;font-variant-numeric:tabular-nums}.tag em{font-style:normal;color:#7ee0cb;font-variant-numeric:tabular-nums}
-.tag:hover b{color:#7ee0cb}
+.tag{pointer-events:auto;display:flex;gap:8px;align-items:baseline;background:none;border:0;border-left:1px solid #c5d3e6;padding:0 0 0 8px;color:#22262d;font-size:11px;cursor:pointer;white-space:nowrap}
+.tag b{font-weight:600;color:var(--az);min-width:22px}.tag span{color:var(--mu);font-variant-numeric:tabular-nums}.tag em{font-style:normal;color:var(--ve);font-variant-numeric:tabular-nums}
+.tag:hover b{color:var(--ve)}
 .sobre{position:absolute;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .sobre.arr{top:12px;right:12px}.sobre.aba{left:12px;right:12px;bottom:12px;justify-content:space-between}
-.vid{background:#0b2a52cc;border:1px solid #9cc3ee40;color:#dbe8f6;border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;backdrop-filter:blur(6px)}
-.vid:hover{border-color:#9cc3ee}.vid.play{background:var(--ve);border-color:var(--ve);color:#fff;font-weight:600;padding:7px 16px}
-#rFecha{color:#dbe8f6;font-size:13px;font-variant-numeric:tabular-nums;margin-left:8px}
-.ley{display:flex;gap:12px;flex-wrap:wrap;background:#0b2a52cc;border:1px solid #9cc3ee30;border-radius:999px;padding:6px 14px;font-size:12px;color:#dbe8f6;backdrop-filter:blur(6px)}
+.vid{background:#ffffffe6;border:1px solid var(--li);color:var(--tx);border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;backdrop-filter:blur(6px)}
+.vid:hover{border-color:var(--az)}.vid.play{background:var(--ve);border-color:var(--ve);color:#fff;font-weight:600;padding:7px 16px}
+#rFecha{color:var(--tx);font-size:13px;font-variant-numeric:tabular-nums;margin-left:8px}
+.ley{display:flex;gap:12px;flex-wrap:wrap;background:#ffffffe6;border:1px solid var(--li);border-radius:999px;padding:6px 14px;font-size:12px;color:var(--tx);backdrop-filter:blur(6px)}
 .ley i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .ley i.lin{background:none!important;border:1px solid var(--pend)}
 .tip{position:absolute;pointer-events:none;background:#fff;color:var(--tx);font-size:12px;padding:6px 10px;border-radius:8px;display:none;white-space:nowrap;box-shadow:0 8px 24px #0006}
@@ -61,8 +61,8 @@ input[type=date],input[type=text],input[type=number],input[type=email],input[typ
 .num{font-variant-numeric:tabular-nums}.mu{color:var(--mu);font-size:12px}
 table{border-collapse:collapse;width:100%;font-size:12px}td{padding:4px 2px;border-bottom:1px solid var(--li);vertical-align:top}
 td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-#login{position:fixed;inset:0;background:radial-gradient(120% 90% at 30% 20%,#123a6b 0%,var(--noche) 45%,var(--noche2) 100%);display:flex;align-items:center;justify-content:center;z-index:9}
-#login form{background:var(--pa);padding:32px;border-radius:14px;width:min(380px,92vw);box-shadow:0 20px 60px #0008}
+#login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9}
+#login form{background:var(--pa);padding:32px;border-radius:14px;width:min(380px,92vw);box-shadow:0 10px 40px #0002;border:1px solid var(--li)}
 #login img{height:46px;margin-bottom:10px}#login h1{font-size:18px;color:var(--az);margin:4px 0 18px;font-weight:600}
 #login p{margin:10px 0}#msg{min-height:20px;font-size:13px;color:#b3261e}
 .ro .edita{display:none}
@@ -179,7 +179,7 @@ const pc = v => (100 * v).toLocaleString('es-MX', { maximumFractionDigits: 1 }) 
 const RANGO = { pendiente: 0, armado: 1, cimbrado: 2, colado: 3 };
 const EST = [['pendiente', 'Pendiente'], ['armado', 'Armado'], ['cimbrado', 'Cimbrado'], ['colado', 'Colado']];
 const TIPOS = { COL: 'Columnas nuevas', CE: 'Columnas existentes', TRB: 'Trabes nuevas', TE: 'Trabes existentes', MUR: 'Muros', LOS: 'Losas' };
-const COLOR = { pendiente: 0x9cc3ee, armado: 0xc8742b, cimbrado: 0xd9b26f, colado: 0xa9a59b, existente: 0x7d8590 };   // color de cada estado en botones
+const COLOR = { pendiente: 0x7d9cc4, armado: 0xc8742b, cimbrado: 0xd9b26f, colado: 0xb8b4a9, existente: 0x7d8590 };   // color de cada estado en botones
 
 let D = {}, rol = 'ninguno', yo = null, sel = new Set(), estadoSel = null;
 const ver = { niv: new Set(), tipo: new Set(Object.keys(TIPOS)), esp: new Set() };
@@ -234,17 +234,17 @@ ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.05; v
 const r2 = new CSS2DRenderer(); r2.domElement.className = 'capa2d'; vista.append(r2.domElement);
 const ctl = new OrbitControls(cam, ren.domElement); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.maxPolarAngle = Math.PI * .495;
 esc.environment = new THREE.PMREMGenerator(ren).fromScene(new RoomEnvironment(), .04).texture;
-const sol = new THREE.DirectionalLight(0xfff4e6, 1.4); sol.position.set(60, 120, 40); esc.add(sol, new THREE.AmbientLight(0x9cc3ee, .25));
+const sol = new THREE.DirectionalLight(0xfff4e6, 1.4); sol.position.set(60, 120, 40); esc.add(sol, new THREE.AmbientLight(0xffffff, .45));
 const caja = new THREE.BoxGeometry(1, 1, 1), bordes = new THREE.EdgesGeometry(caja);
 const MAT = {
-  pendiente: new THREE.MeshBasicMaterial({ color: 0x9cc3ee, transparent: true, opacity: .05, depthWrite: false }),
+  pendiente: new THREE.MeshBasicMaterial({ color: 0x7d9cc4, transparent: true, opacity: .05, depthWrite: false }),
   armado: new THREE.MeshStandardMaterial({ color: 0xc8742b, roughness: .55, metalness: .45 }),
   cimbrado: new THREE.MeshStandardMaterial({ color: 0xd9b26f, roughness: .85 }),
-  colado: new THREE.MeshStandardMaterial({ color: 0xe4e2dc, roughness: .92 }),
+  colado: new THREE.MeshStandardMaterial({ color: 0xb8b4a9, roughness: .92 }),
   existente: new THREE.MeshStandardMaterial({ color: 0x7d8590, roughness: .95 }) };
 const MATL = {}; for (const k in MAT) { MATL[k] = MAT[k].clone(); if (k !== 'pendiente') { MATL[k].transparent = true; MATL[k].opacity = .72; } }
 const MSEL = new THREE.MeshStandardMaterial({ color: 0x00a98c, emissive: 0x00a98c, emissiveIntensity: .45, roughness: .4 });
-const LINP = new THREE.LineBasicMaterial({ color: 0x9cc3ee, transparent: true, opacity: .55 });   // pieza pendiente: solo su trazo
+const LINP = new THREE.LineBasicMaterial({ color: 0x7d9cc4, transparent: true, opacity: .6 });   // pieza pendiente: solo su trazo
 const LIN = new THREE.LineBasicMaterial({ color: 0x0b2a52, transparent: true, opacity: .35 });
 const mallas = new Map(), tags = new Map(); let rejilla = null;
 function arma3D() {
@@ -254,7 +254,7 @@ function arma3D() {
     m.add(new THREE.LineSegments(bordes, LIN)); esc.add(m); mallas.set(e.id, m); }
   const b = new THREE.Box3(); mallas.forEach(m => b.expandByObject(m)); const s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
   // rejilla de plano en el desplante
-  rejilla = new THREE.GridHelper(Math.ceil(Math.max(s.x, s.z) * 2.2 / 5) * 5, Math.ceil(Math.max(s.x, s.z) * 2.2 / 5), 0x3d6ea8, 0x1d4677);
+  rejilla = new THREE.GridHelper(Math.ceil(Math.max(s.x, s.z) * 2.2 / 5) * 5, Math.ceil(Math.max(s.x, s.z) * 2.2 / 5), 0xb7c4d6, 0xdfe5ee);
   rejilla.position.set(c.x, b.min.y - .02, c.z); rejilla.material.transparent = true; rejilla.material.opacity = .35; esc.add(rejilla);
   // etiqueta de cada nivel a la derecha de la torre, a su altura
   for (const n of D.niv) { const ms = [...mallas.values()].filter(m => D.el.get(m.userData.id).nivel === n.id); if (!ms.length || n.id === 'BOY') continue;
@@ -313,7 +313,7 @@ ren.domElement.addEventListener('pointermove', e => { const t = $('tip'), id = e
   t.children[0].textContent = id; t.children[1].textContent = `${ESTN[m.userData.k]} · ${mon(el.total)}`;
   t.style.display = 'block'; t.style.left = e.clientX - r.left + 14 + 'px'; t.style.top = e.clientY - r.top + 14 + 'px'; });
 ren.domElement.addEventListener('pointerleave', () => $('tip').style.display = 'none');
-const LHOV = new THREE.LineBasicMaterial({ color: 0xffffff });
+const LHOV = new THREE.LineBasicMaterial({ color: 0x00a98c });
 // vistas rapidas
 document.querySelectorAll('[data-vista]').forEach(b => b.onclick = () => {
   const bx = new THREE.Box3(); mallas.forEach(m => m.visible && bx.expandByObject(m)); if (bx.isEmpty()) return;
